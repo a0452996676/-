@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>東浪工作室｜服務回饋</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123552">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+/*
+VOICE  : warm, quick, unhurried — like the card handed over after a massage.
+IDEA   : a stack of small cards; one question per card, tap and the next slides in.
+PICTURE: the question card itself, big tap targets, a wave-shaped progress line on top.
+COLOUR : navy #123552 header, cream ground, 浪點卡 gold #d6b689 for selection and progress.
+TYPE   : Noto Serif TC for questions, Noto Sans TC for choices; LAYOUT: one column, max 520px, controls pinned to the thumb zone.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f0e5,#0c1f30);--card:light-dark(#fffdf8,#132b42);--ink:light-dark(#14222e,#eef3f6);
+  --muted:light-dark(#5f6b72,#a8bac6);--line:light-dark(#e4d9c6,#26445e);--navy:#123552;
+  --gold:#d6b689;--gold-ink:light-dark(#8a6a3c,#e6cda6);--gold-soft:light-dark(#f3e7d3,#2a3a45);
+  --sel:light-dark(#123552,#d6b689);--sel-ink:light-dark(#fff,#10243a);--bad:light-dark(#b3402e,#f09a86);
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0}
+.hd{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:44px}
+.hd img{width:30px;height:30px}
+.hd b{font-family:var(--serif);font-size:1.05rem;letter-spacing:.06em;flex:1}
+.hd small{color:#c8d5df;font-size:.85rem;white-space:nowrap}
+.back{width:44px;height:44px;margin-left:-10px;border:0;background:none;color:#fff;font-size:1.5rem;cursor:pointer;border-radius:50%}
+.back:disabled{visibility:hidden}
+.bar{max-width:520px;margin:10px auto 0;height:5px;background:rgba(255,255,255,.18);border-radius:5px 5px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .35s ease}
+main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:22px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 20px 22px;box-shadow:0 10px 30px -18px rgba(18,53,82,.45);flex:1;display:flex;flex-direction:column}
+.card.in{animation:in .32s ease}
+.card.inb{animation:inb .32s ease}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inb{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card.in,.card.inb{animation:none}.bar i{transition:none}}
+.intro{background:var(--gold-soft);color:var(--gold-ink);border-radius:12px;padding:8px 12px;font-size:.92rem;margin:0 0 18px}
+.qn{color:var(--gold-ink);font-size:.85rem;font-weight:700;margin:0 0 4px}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(1.45rem,6vw,1.75rem);line-height:1.3;margin:0 0 6px;text-wrap:balance}
+.help{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.o{font:inherit;font-size:1.05rem;font-weight:500;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;min-height:54px;padding:10px 12px;cursor:pointer;text-align:center;transition:background .15s,border-color .15s}
+.o:hover{border-color:var(--gold)}
+.o[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+.o:focus-visible,.btn:focus-visible,.back:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.o.num{font-size:1.15rem;font-weight:700;min-height:56px;padding:0}
+.scale-l{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-top:8px}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
+.star{width:56px;height:56px;border:0;background:none;cursor:pointer;padding:4px;border-radius:12px}
+.star svg{width:100%;height:100%;fill:var(--line);transition:fill .15s,transform .15s}
+.star.on svg{fill:var(--gold)}
+.star:active svg{transform:scale(.9)}
+.star-l{text-align:center;color:var(--muted);font-size:.92rem;min-height:1.6em}
+input[type=text],input[type=tel],input[type=date],textarea{width:100%;font:inherit;font-size:1.05rem;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:54px}
+textarea{min-height:130px;resize:vertical}
+label.f{display:block;font-weight:500;margin:12px 0 6px}
+.who{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.other{margin-top:12px}
+.foot{margin-top:auto;padding-top:22px;display:flex;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border-radius:999px;min-height:52px;padding:0 22px;cursor:pointer;border:1.5px solid var(--sel);background:var(--sel);color:var(--sel-ink);flex:1}
+.btn.ghost{background:none;color:var(--muted);border-color:var(--line);flex:0 0 auto}
+.btn:disabled{opacity:.45;cursor:default}
+.err{color:var(--bad);font-size:.92rem;min-height:1.4em;margin:10px 0 0}
+.done{text-align:center;justify-content:center}
+.done .wave{width:88px;height:88px;margin:0 auto 10px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+.done .wave img{width:56px}
+.pts{background:var(--gold-soft);border-radius:16px;padding:16px;margin:18px 0 0;text-align:left}
+.pts p{margin:0 0 8px}.pts p:last-child{margin:0}
+.pts b{color:var(--gold-ink);white-space:nowrap}
+.links{display:grid;gap:10px;margin-top:20px}
+.links a{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.offline{margin-top:18px;text-align:left;font-size:.92rem;color:var(--muted)}
+.offline pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;color:var(--ink);margin:8px 0}
+.sending{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted)}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <button class="back" id="back" type="button" aria-label="上一題" disabled>‹</button>
+    <img src="img/logo.png" alt="">
+    <b>東浪工作室</b>
+    <small id="count"></small>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+</header>
+<main id="main" aria-live="polite"></main>
+
+<script>
+/* 部署 Feedback.gs 之後，把網頁應用程式網址（/exec 結尾）貼在引號中間 */
+const FEEDBACK_API = "";
+const LINE_URL = "https://line.me/R/ti/p/@812svkso";
+const SITE_URL = "https://sites.google.com/view/eastwavespa/full-page-embed";
+
+/* 題目：改字直接改這裡。type: who 名字 / date 日期 / one 單選 / multi 複選 / scale 1-10 / stars 星等 / text 文字 */
+const STEPS = [
+  {id:"who", type:"who", title:"你的貴姓＋手機末三碼", help:"用來把點數發到你的浪點卡"},
+  {id:"date", type:"date", title:"這次服務是哪一天？"},
+  {id:"loc", type:"one", title:"服務地點", opts:["台東","高雄","台南","花蓮","宜蘭"], cols:"two", other:true},
+  {id:"plan", type:"one", title:"這次做的方案", opts:["基本方案","方案二","方案三"], other:true},
+  {id:"score", type:"scale", title:"整體滿意度", help:"1 分最低，10 分最高", lo:"不滿意", hi:"非常滿意"},
+  {id:"force", type:"one", title:"力道感覺如何？", opts:["太輕","剛好","太重"], cols:"three"},
+  {id:"env", type:"stars", title:"環境的舒適與乾淨程度"},
+  {id:"fav", type:"multi", title:"最喜歡這次的哪個部分？", help:"可複選，選好按下一題", opts:["手法","力道","環境","聊天互動","放鬆程度"], cols:"two", other:true, optional:true},
+  {id:"improve", type:"text", title:"有沒有想改進的地方？", help:"選填，什麼都可以說", optional:true},
+  {id:"recommend", type:"one", title:"你會推薦朋友來嗎？", opts:["會","可能","不會"], cols:"three"},
+  {id:"next", type:"one", title:"下次想體驗哪個方案？", opts:["基本方案","方案二","方案三","還沒決定"], cols:"two", optional:true}
+];
+const STAR_WORDS = ["","需要改善","還可以","不錯","很舒服","非常舒服"];
+
+{
+const main = document.getElementById("main");
+const prog = document.getElementById("prog");
+const count = document.getElementById("count");
+const back = document.getElementById("back");
+const A = {};
+let i = 0, dir = 1, busy = false;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const dayOffset = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
+const md = s => { const p = s.split("-"); return (+p[1]) + "/" + (+p[2]); };
+const store = { get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }, set(k,v){ try { localStorage.setItem(k, v); } catch(e){} } };
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z"/></svg>';
+
+const remembered = { name: store.get("ew_name"), tail: store.get("ew_tail") };
+
+function render(){
+  const s = STEPS[i];
+  const n = STEPS.length;
+  prog.style.width = (i / n * 100) + "%";
+  count.textContent = (i + 1) + " / " + n;
+  back.disabled = i === 0;
+  const val = A[s.id];
+  let body = "", foot = "", needsNext = false;
+
+  if (s.type === "who"){
+    const nm = val ? val.name : remembered.name, tl = val ? val.tail : remembered.tail;
+    body = `<div class="who">
+      <div><label class="f" for="nm">貴姓</label><input id="nm" type="text" maxlength="10" autocomplete="family-name" placeholder="例：王" value="${esc(nm)}"></div>
+      <div><label class="f" for="tl">手機末三碼</label><input id="tl" type="tel" inputmode="numeric" maxlength="3" placeholder="123" value="${esc(tl)}"></div>
+    </div>`;
+    needsNext = true;
+  } else if (s.type === "date"){
+    const quick = [[0,"今天"],[1,"昨天"],[2,"前天"]];
+    const isQuick = val && quick.some(q => dayOffset(q[0]) === val);
+    body = `<div class="opts three">${quick.map(q => { const d = dayOffset(q[0]);
+      return `<button class="o" type="button" data-v="${d}" aria-pressed="${val === d}">${q[1]}<br><small>${md(d)}</small></button>`; }).join("")}</div>
+      <label class="f" for="dt">其他日期</label><input id="dt" type="date" max="${dayOffset(0)}" value="${val && !isQuick ? esc(val) : ""}">`;
+  } else if (s.type === "one" || s.type === "multi"){
+    const multi = s.type === "multi";
+    const sel = multi ? (val || []) : [val];
+    const otherVal = multi ? (sel.find(x => !s.opts.includes(x)) || "") : (val && !s.opts.includes(val) ? val : "");
+    body = `<div class="opts ${s.cols || ""}">${s.opts.map(o => `<button class="o" type="button" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("")}
+      ${s.other ? `<button class="o" type="button" data-other aria-pressed="${!!otherVal}">其他</button>` : ""}</div>
+      ${s.other ? `<div class="other" ${otherVal ? "" : "hidden"} id="ow"><input id="ot" type="text" maxlength="30" placeholder="請填寫" value="${esc(otherVal)}"></div>` : ""}`;
+    needsNext = multi || !!otherVal;
+  } else if (s.type === "scale"){
+    body = `<div class="opts five">${[1,2,3,4,5,6,7,8,9,10].map(k => `<button class="o num" type="button" data-v="${k}" aria-pressed="${val === k}">${k}</button>`).join("")}</div>
+      <div class="scale-l"><span>${esc(s.lo)}</span><span>${esc(s.hi)}</span></div>`;
+  } else if (s.type === "stars"){
+    body = `<div class="stars" role="group" aria-label="${esc(s.title)}">${[1,2,3,4,5].map(k => `<button class="star ${val >= k ? "on" : ""}" type="button" data-v="${k}" aria-label="${k} 顆星">${STAR}</button>`).join("")}</div>
+      <p class="star-l" id="sl">${val ? STAR_WORDS[val] : "點星星評分"}</p>`;
+  } else if (s.type === "text"){
+    body = `<textarea id="tx" maxlength="300" placeholder="例：希望肩頸多按一點">${esc(val || "")}</textarea>`;
+    needsNext = true;
+  }
+
+  const last = i === n - 1;
+  const nextLabel = last ? "送出" : "下一題";
+  if (needsNext || last && val !== undefined) foot = `<button class="btn" type="button" id="nx">${nextLabel}</button>`;
+  if (s.optional) foot = `<button class="btn ghost" type="button" id="sk">${last ? "略過並送出" : "略過"}</button>` + foot;
+
+  main.innerHTML = `<section class="card ${dir > 0 ? "in" : "inb"}">
+    ${i === 0 ? `<p class="intro">約 1 分鐘・點一下就會跳下一題<br>填完就發本次的浪點卡點數</p>` : ""}
+    <p class="qn">第 ${i + 1} 題${s.optional ? "・選填" : ""}</p>
+    <h1>${esc(s.title)}</h1>
+    ${s.help ? `<p class="help">${esc(s.help)}</p>` : `<div style="height:12px"></div>`}
+    ${body}
+    <p class="err" id="err" role="alert"></p>
+    <div class="foot">${foot}</div>
+  </section>`;
+  bind(s);
+}
+
+function go(step){
+  if (busy) return;
+  if (i + step >= STEPS.length) return submit();
+  dir = step; i = Math.max(0, i + step);
+  render(); window.scrollTo(0, 0);
+}
+function advance(){ busy = true; setTimeout(() => { busy = false; go(1); }, 220); }
+function err(t){ document.getElementById("err").textContent = t; }
+
+function bind(s){
+  const $ = id => document.getElementById(id);
+  const nx = $("nx"), sk = $("sk");
+  if (sk) sk.onclick = () => { delete A[s.id]; go(1); };
+
+  if (s.type === "who"){
+    const nm = $("nm"), tl = $("tl");
+    tl.addEventListener("input", () => { tl.value = tl.value.replace(/\D/g, "").slice(0, 3); });
+    nx.onclick = () => {
+      const name = nm.value.trim(), tail = tl.value.trim();
+      if (!name) return err("請填寫貴姓"), nm.focus();
+      if (!/^\d{3}$/.test(tail)) return err("手機末三碼請填 3 個數字"), tl.focus();
+      A.who = {name, tail}; store.set("ew_name", name); store.set("ew_tail", tail); go(1);
+    };
+    return;
+  }
+  if (s.type === "text"){
+    nx.onclick = () => { const v = $("tx").value.trim(); if (v) A[s.id] = v; else delete A[s.id]; go(1); };
+    return;
+  }
+  if (s.type === "date"){
+    main.querySelectorAll(".o").forEach(b => b.onclick = () => { A.date = b.dataset.v; mark(b); advance(); });
+    $("dt").addEventListener("change", e => { if (e.target.value){ A.date = e.target.value; advance(); } });
+    return;
+  }
+  if (s.type === "scale" || s.type === "stars"){
+    main.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+      const v = +b.dataset.v; A[s.id] = v;
+      if (s.type === "stars"){ main.querySelectorAll(".star").forEach(x => x.classList.toggle("on", +x.dataset.v <= v)); $("sl").textContent = STAR_WORDS[v]; }
+      else mark(b);
+      advance();
+    });
+    return;
+  }
+  /* one / multi */
+  const multi = s.type === "multi";
+  const ow = $("ow"), ot = $("ot"), ob = main.querySelector("[data-other]");
+  const foot = main.querySelector(".foot");
+  const ensureNext = () => {
+    if ($("nx")) return;
+    const b = document.createElement("button");
+    b.className = "btn"; b.type = "button"; b.id = "nx"; b.textContent = i === STEPS.length - 1 ? "送出" : "下一題";
+    foot.appendChild(b); b.onclick = nextOne;
+  };
+  const nextOne = () => {
+    if (multi){
+      const picked = [...main.querySelectorAll(".o[data-v][aria-pressed=true]")].map(b => b.dataset.v);
+      if (ob && ob.getAttribute("aria-pressed") === "true"){ const t = ot.value.trim(); if (!t) return err("請填寫「其他」的內容"), ot.focus(); picked.push(t); }
+      if (!picked.length && !s.optional) return err("請至少選一項");
+      if (picked.length) A[s.id] = picked; else delete A[s.id];
+      return go(1);
+    }
+    if (ob && ob.getAttribute("aria-pressed") === "true"){
+      const t = ot.value.trim(); if (!t) return err("請填寫「其他」的內容"), ot.focus();
+      A[s.id] = t; return go(1);
+    }
+    if (A[s.id] === undefined) return err("請選一個");
+    go(1);
+  };
+  if (nx) nx.onclick = nextOne;
+
+  main.querySelectorAll(".o[data-v]").forEach(b => b.onclick = () => {
+    if (multi){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); return; }
+    A[s.id] = b.dataset.v; mark(b); if (ow) ow.hidden = true; advance();
+  });
+  if (ob) ob.onclick = () => {
+    const on = ob.getAttribute("aria-pressed") !== "true";
+    if (!multi) mark(on ? ob : null);
+    ob.setAttribute("aria-pressed", on);
+    ow.hidden = !on; ensureNext();
+    if (on) ot.focus();
+  };
+}
+function mark(b){ main.querySelectorAll(".o").forEach(x => x.setAttribute("aria-pressed", x === b)); }
+
+function summary(){
+  const g = k => A[k] === undefined ? "—" : Array.isArray(A[k]) ? A[k].join("、") : A[k];
+  return [
+    "【東浪服務回饋】",
+    "貴姓：" + A.who.name + "（末三碼 " + A.who.tail + "）",
+    "日期：" + g("date") + "　地點：" + g("loc"),
+    "方案：" + g("plan"),
+    "滿意度：" + g("score") + "/10　力道：" + g("force") + "　環境：" + g("env") + "/5",
+    "最喜歡：" + g("fav"),
+    "想改進：" + g("improve"),
+    "推薦朋友：" + g("recommend") + "　下次方案：" + g("next")
+  ].join("\n");
+}
+
+async function submit(){
+  busy = true;
+  prog.style.width = "100%"; count.textContent = ""; back.disabled = true;
+  main.innerHTML = `<section class="card sending"><div class="spin"></div><p>送出中…</p></section>`;
+  const payload = {
+    name: A.who.name, tail: A.who.tail, date: A.date, loc: A.loc, plan: A.plan, score: A.score, force: A.force,
+    env: A.env, fav: A.fav || [], improve: A.improve || "", recommend: A.recommend, next: A.next || "", ua: navigator.userAgent
+  };
+  let ok = false, offline = !FEEDBACK_API;
+  if (FEEDBACK_API){
+    try {
+      const r = await fetch(FEEDBACK_API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+      const j = await r.json(); ok = !!j.ok;
+      if (!ok && j.error === "rate") ok = true; // 剛剛已送過同一份
+    } catch(e){ ok = false; }
+    if (!ok){
+      busy = false;
+      main.innerHTML = `<section class="card"><h1>送出失敗</h1><p class="help">可能是網路不穩，請再按一次。</p>
+        <div class="foot"><button class="btn ghost" type="button" id="bk">回上一題</button><button class="btn" type="button" id="re">再送一次</button></div></section>`;
+      document.getElementById("re").onclick = submit;
+      document.getElementById("bk").onclick = () => { i = STEPS.length - 1; dir = -1; back.disabled = false; render(); };
+      return;
+    }
+  }
+  done(offline);
+}
+
+function done(offline){
+  main.innerHTML = `<section class="card done in">
+    <div class="wave"><img src="img/logo.png" alt=""></div>
+    <h1>謝謝你的回饋！</h1>
+    <p class="help">${esc(A.who.name)}，我們收到了。</p>
+    <div class="pts">
+      <p>本次點數會在 <b>24 小時內</b>發到你的 LINE 浪點卡。</p>
+      <p>推薦朋友來預約，朋友完成服務後，<b>你們各得 1 點</b>。</p>
+    </div>
+    ${offline ? `<div class="offline">問卷還沒連上存檔系統，請按下面的按鈕複製內容，再貼到 LINE 傳給我們。<pre id="sum">${esc(summary())}</pre>
+      <button class="btn" type="button" id="cp" style="width:100%">複製內容</button></div>` : ""}
+    <div class="links">
+      <a class="btn" href="${LINE_URL}">回到東浪 LINE</a>
+      <a class="btn ghost" href="${SITE_URL}" style="flex:1">看看官網</a>
+    </div>
+  </section>`;
+  const cp = document.getElementById("cp");
+  if (cp) cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(summary()); cp.textContent = "已複製，請貼到 LINE"; }
+    catch(e){ cp.textContent = "請長按上面的文字複製"; }
+  };
+}
+
+back.onclick = () => go(-1);
+render();
+}
+</script>
+</body>
+</html>
