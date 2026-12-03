@@ -102,25 +102,26 @@ label.f{display:block;font-weight:500;margin:12px 0 6px}
 <main id="main" aria-live="polite"></main>
 
 <script>
-/* 部署 Feedback.gs 之後，把網頁應用程式網址（/exec 結尾）貼在引號中間 */
-const FEEDBACK_API = "";
+/* 回覆直接送進 Google 表單「東浪工作室｜服務回饋」 */
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSedMKaTg-Z1ssg5jFUCkwtIhVgavzl3DrA7JSBpvUsVlZZp1w/formResponse";
 const LINE_URL = "https://line.me/R/ti/p/@812svkso";
 const SITE_URL = "https://sites.google.com/view/eastwavespa/full-page-embed";
 
-/* 題目：改字直接改這裡。type: who 名字 / date 日期 / one 單選 / multi 複選 / scale 1-10 / stars 星等 / text 文字 */
+/* 題目：要和 Google 表單的選項文字一模一樣。entry = 表單「預先填入的連結」裡的 entry.後面那串數字 */
 const STEPS = [
-  {id:"who", type:"who", title:"你的貴姓＋手機末三碼", help:"用來把點數發到你的浪點卡"},
-  {id:"date", type:"date", title:"這次服務是哪一天？"},
-  {id:"loc", type:"one", title:"服務地點", opts:["台東","高雄","台南","花蓮","宜蘭"], cols:"two", other:true},
-  {id:"plan", type:"one", title:"這次做的方案", opts:["基本方案","方案二","方案三"], other:true},
-  {id:"score", type:"scale", title:"整體滿意度", help:"1 分最低，10 分最高", lo:"不滿意", hi:"非常滿意"},
-  {id:"force", type:"one", title:"力道感覺如何？", opts:["太輕","剛好","太重"], cols:"three"},
-  {id:"env", type:"stars", title:"環境的舒適與乾淨程度"},
-  {id:"fav", type:"multi", title:"最喜歡這次的哪個部分？", help:"可複選，選好按下一題", opts:["手法","力道","環境","聊天互動","放鬆程度"], cols:"two", other:true, optional:true},
-  {id:"improve", type:"text", title:"有沒有想改進的地方？", help:"選填，什麼都可以說", optional:true},
-  {id:"recommend", type:"one", title:"你會推薦朋友來嗎？", opts:["會","可能","不會"], cols:"three"},
-  {id:"next", type:"one", title:"下次想體驗哪個方案？", opts:["基本方案","方案二","方案三","還沒決定"], cols:"two", optional:true}
+  {id:"who", type:"who", entry:"", title:"預約大名＋手機末三碼", help:"用來把點數發到你的浪點卡"},
+  {id:"date", type:"date", entry:"", title:"預約的日期"},
+  {id:"loc", type:"one", entry:"", title:"課程服務地點", opts:["台東","高雄","台南","花蓮","宜蘭"], cols:"two"},
+  {id:"plan", type:"one", entry:"", title:"這次選的方案", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋"]},
+  {id:"score", type:"scale", entry:"", max:10, title:"整體滿意度", help:"1 分最低，10 分最高", lo:"不滿意", hi:"非常滿意"},
+  {id:"force", type:"scale", entry:"", max:5, title:"力道感覺如何？", help:"3 分是剛好", lo:"太輕", hi:"太重"},
+  {id:"env", type:"stars", entry:"", title:"環境的舒適與乾淨程度"},
+  {id:"fav", type:"multi", entry:"", title:"這次最喜歡哪個部分？", help:"可複選，選好按下一題", opts:["手法．力道","溝通與貼心","環境","聊天互動","放鬆程度"], cols:"two", other:true, optional:true},
+  {id:"improve", type:"text", entry:"", title:"有沒有可以更好的地方？", help:"選填，什麼都可以說", optional:true},
+  {id:"recommend", type:"one", entry:"", title:"你會推薦朋友來嗎？", opts:["會","可能","不會"], cols:"three"},
+  {id:"next", type:"multi", entry:"", title:"下次想體驗的方案？", help:"可複選，選好按送出", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋","還沒決定，有來記得通知我！"], optional:true}
 ];
+const FORM_READY = STEPS.every(s => s.entry);
 const STAR_WORDS = ["","需要改善","還可以","不錯","很舒服","非常舒服"];
 
 {
@@ -153,7 +154,7 @@ function render(){
   if (s.type === "who"){
     const nm = val ? val.name : remembered.name, tl = val ? val.tail : remembered.tail;
     body = `<div class="who">
-      <div><label class="f" for="nm">貴姓</label><input id="nm" type="text" maxlength="10" autocomplete="family-name" placeholder="例：王" value="${esc(nm)}"></div>
+      <div><label class="f" for="nm">預約大名（LINE 名字）</label><input id="nm" type="text" maxlength="20" autocomplete="nickname" placeholder="例：王" value="${esc(nm)}"></div>
       <div><label class="f" for="tl">手機末三碼</label><input id="tl" type="tel" inputmode="numeric" maxlength="3" placeholder="123" value="${esc(tl)}"></div>
     </div>`;
     needsNext = true;
@@ -172,7 +173,7 @@ function render(){
       ${s.other ? `<div class="other" ${otherVal ? "" : "hidden"} id="ow"><input id="ot" type="text" maxlength="30" placeholder="請填寫" value="${esc(otherVal)}"></div>` : ""}`;
     needsNext = multi || !!otherVal;
   } else if (s.type === "scale"){
-    body = `<div class="opts five">${[1,2,3,4,5,6,7,8,9,10].map(k => `<button class="o num" type="button" data-v="${k}" aria-pressed="${val === k}">${k}</button>`).join("")}</div>
+    body = `<div class="opts five">${Array.from({length:s.max||10},(_,k)=>k+1).map(k => `<button class="o num" type="button" data-v="${k}" aria-pressed="${val === k}">${k}</button>`).join("")}</div>
       <div class="scale-l"><span>${esc(s.lo)}</span><span>${esc(s.hi)}</span></div>`;
   } else if (s.type === "stars"){
     body = `<div class="stars" role="group" aria-label="${esc(s.title)}">${[1,2,3,4,5].map(k => `<button class="star ${val >= k ? "on" : ""}" type="button" data-v="${k}" aria-label="${k} 顆星">${STAR}</button>`).join("")}</div>
@@ -218,7 +219,7 @@ function bind(s){
     tl.addEventListener("input", () => { tl.value = tl.value.replace(/\D/g, "").slice(0, 3); });
     nx.onclick = () => {
       const name = nm.value.trim(), tail = tl.value.trim();
-      if (!name) return err("請填寫貴姓"), nm.focus();
+      if (!name) return err("請填寫預約大名"), nm.focus();
       if (!/^\d{3}$/.test(tail)) return err("手機末三碼請填 3 個數字"), tl.focus();
       A.who = {name, tail}; store.set("ew_name", name); store.set("ew_tail", tail); go(1);
     };
@@ -287,10 +288,10 @@ function summary(){
   const g = k => A[k] === undefined ? "—" : Array.isArray(A[k]) ? A[k].join("、") : A[k];
   return [
     "【東浪服務回饋】",
-    "貴姓：" + A.who.name + "（末三碼 " + A.who.tail + "）",
+    "大名：" + A.who.name + "（末三碼 " + A.who.tail + "）",
     "日期：" + g("date") + "　地點：" + g("loc"),
     "方案：" + g("plan"),
-    "滿意度：" + g("score") + "/10　力道：" + g("force") + "　環境：" + g("env") + "/5",
+    "滿意度：" + g("score") + "/10　力道：" + g("force") + "/5　環境：" + g("env") + "/5",
     "最喜歡：" + g("fav"),
     "想改進：" + g("improve"),
     "推薦朋友：" + g("recommend") + "　下次方案：" + g("next")
@@ -301,17 +302,21 @@ async function submit(){
   busy = true;
   prog.style.width = "100%"; count.textContent = ""; back.disabled = true;
   main.innerHTML = `<section class="card sending"><div class="spin"></div><p>送出中…</p></section>`;
-  const payload = {
-    name: A.who.name, tail: A.who.tail, date: A.date, loc: A.loc, plan: A.plan, score: A.score, force: A.force,
-    env: A.env, fav: A.fav || [], improve: A.improve || "", recommend: A.recommend, next: A.next || "", ua: navigator.userAgent
-  };
-  let ok = false, offline = !FEEDBACK_API;
-  if (FEEDBACK_API){
-    try {
-      const r = await fetch(FEEDBACK_API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
-      const j = await r.json(); ok = !!j.ok;
-      if (!ok && j.error === "rate") ok = true; // 剛剛已送過同一份
-    } catch(e){ ok = false; }
+  const fd = new URLSearchParams();
+  for (const st of STEPS){
+    const v = A[st.id]; if (v === undefined || v === "") continue;
+    const k = "entry." + st.entry;
+    if (st.id === "who") fd.append(k, v.name + " " + v.tail);
+    else if (st.type === "date"){ const p = v.split("-"); fd.append(k + "_year", p[0]); fd.append(k + "_month", +p[1]); fd.append(k + "_day", +p[2]); }
+    else if (Array.isArray(v)) v.forEach(x => {
+      if (st.opts.includes(x)) fd.append(k, x);
+      else { fd.append(k, "__other_option__"); fd.append(k + ".other_option_response", x); }
+    });
+    else fd.append(k, String(v));
+  }
+  let ok = false, offline = !FORM_READY;
+  if (FORM_READY){
+    try { await fetch(FORM_ACTION, {method:"POST", mode:"no-cors", body: fd}); ok = true; } catch(e){ ok = false; }
     if (!ok){
       busy = false;
       main.innerHTML = `<section class="card"><h1>送出失敗</h1><p class="help">可能是網路不穩，請再按一次。</p>
