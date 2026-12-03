@@ -109,19 +109,19 @@ const SITE_URL = "https://sites.google.com/view/eastwavespa/full-page-embed";
 
 /* 題目：要和 Google 表單的選項文字一模一樣。entry = 表單「預先填入的連結」裡的 entry.後面那串數字 */
 const STEPS = [
-  {id:"who", type:"who", entry:"", title:"預約大名＋手機末三碼", help:"用來把點數發到你的浪點卡"},
-  {id:"date", type:"date", entry:"", title:"預約的日期"},
-  {id:"loc", type:"one", entry:"", title:"課程服務地點", opts:["台東","高雄","台南","花蓮","宜蘭"], cols:"two"},
-  {id:"plan", type:"one", entry:"", title:"這次選的方案", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋"]},
-  {id:"score", type:"scale", entry:"", max:10, title:"整體滿意度", help:"1 分最低，10 分最高", lo:"不滿意", hi:"非常滿意"},
-  {id:"force", type:"scale", entry:"", max:5, title:"力道感覺如何？", help:"3 分是剛好", lo:"太輕", hi:"太重"},
-  {id:"env", type:"stars", entry:"", title:"環境的舒適與乾淨程度"},
-  {id:"fav", type:"multi", entry:"", title:"這次最喜歡哪個部分？", help:"可複選，選好按下一題", opts:["手法．力道","溝通與貼心","環境","聊天互動","放鬆程度"], cols:"two", other:true, optional:true},
+  {id:"who", type:"who", entry:"1234910174", title:"預約大名＋手機末三碼", help:"用來把點數發到你的浪點卡"},
+  {id:"date", type:"date", entry:"1704205028", title:"預約的日期"},
+  {id:"loc", type:"one", entry:"496047802", title:"課程服務地點", opts:["台東","高雄","台南","花蓮","宜蘭"], cols:"two"},
+  {id:"plan", type:"one", entry:"1850819608", title:"這次選的方案", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋"]},
+  {id:"score", type:"scale", entry:"467087040", max:10, title:"整體滿意度", help:"1 分最低，10 分最高", lo:"不滿意", hi:"非常滿意"},
+  {id:"force", type:"scale", entry:"1344090215", max:5, title:"力道感覺如何？", help:"3 分是剛好", lo:"太輕", hi:"太重"},
+  {id:"env", type:"stars", entry:"1226957295", title:"環境的舒適與乾淨程度"},
+  {id:"fav", type:"multi", entry:"1772919455", title:"這次最喜歡哪個部分？", help:"可複選，選好按下一題", opts:["手法．力道","溝通與貼心","環境","聊天互動","放鬆程度"], cols:"two", other:true, optional:true},
   {id:"improve", type:"text", entry:"", title:"有沒有可以更好的地方？", help:"選填，什麼都可以說", optional:true},
-  {id:"recommend", type:"one", entry:"", title:"你會推薦朋友來嗎？", opts:["會","可能","不會"], cols:"three"},
-  {id:"next", type:"multi", entry:"", title:"下次想體驗的方案？", help:"可複選，選好按送出", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋","還沒決定，有來記得通知我！"], optional:true}
+  {id:"recommend", type:"one", entry:"725086351", title:"你會推薦朋友來嗎？", opts:["會","可能","不會"], cols:"three"},
+  {id:"next", type:"multi", entry:"1710539802", title:"下次想體驗的方案？", help:"可複選，選好按送出", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋","還沒決定，有來記得通知我！"], optional:true}
 ];
-const FORM_READY = STEPS.every(s => s.entry);
+const FORM_READY = STEPS.every(s => s.entry || s.optional);
 const STAR_WORDS = ["","需要改善","還可以","不錯","很舒服","非常舒服"];
 
 {
@@ -304,7 +304,7 @@ async function submit(){
   main.innerHTML = `<section class="card sending"><div class="spin"></div><p>送出中…</p></section>`;
   const fd = new URLSearchParams();
   for (const st of STEPS){
-    const v = A[st.id]; if (v === undefined || v === "") continue;
+    const v = A[st.id]; if (v === undefined || v === "" || !st.entry) continue;
     const k = "entry." + st.entry;
     if (st.id === "who") fd.append(k, v.name + " " + v.tail);
     else if (st.type === "date"){ const p = v.split("-"); fd.append(k + "_year", p[0]); fd.append(k + "_month", +p[1]); fd.append(k + "_day", +p[2]); }
