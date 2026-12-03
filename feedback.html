@@ -121,6 +121,9 @@ const STEPS = [
   {id:"recommend", type:"one", entry:"725086351", title:"你會推薦朋友來嗎？", opts:["會","可能","不會"], cols:"three"},
   {id:"next", type:"multi", entry:"1710539802", title:"下次想體驗的方案？", help:"可複選，選好按送出", opts:["方案一｜基本方案","方案二｜VIP方案","方案三｜美式龍筋","還沒決定，有來記得通知我！"], optional:true}
 ];
+/* 畫面上顯示的方案名稱（送進表單的仍是表單上的原文） */
+const SHOW = {"方案一｜基本方案":"基本方案","方案二｜VIP方案":"方案二","方案三｜美式龍筋":"方案三"};
+const label = o => SHOW[o] || o;
 const FORM_READY = STEPS.every(s => s.entry || s.optional);
 const STAR_WORDS = ["","需要改善","還可以","不錯","很舒服","非常舒服"];
 
@@ -168,7 +171,7 @@ function render(){
     const multi = s.type === "multi";
     const sel = multi ? (val || []) : [val];
     const otherVal = multi ? (sel.find(x => !s.opts.includes(x)) || "") : (val && !s.opts.includes(val) ? val : "");
-    body = `<div class="opts ${s.cols || ""}">${s.opts.map(o => `<button class="o" type="button" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("")}
+    body = `<div class="opts ${s.cols || ""}">${s.opts.map(o => `<button class="o" type="button" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(label(o))}</button>`).join("")}
       ${s.other ? `<button class="o" type="button" data-other aria-pressed="${!!otherVal}">其他</button>` : ""}</div>
       ${s.other ? `<div class="other" ${otherVal ? "" : "hidden"} id="ow"><input id="ot" type="text" maxlength="30" placeholder="請填寫" value="${esc(otherVal)}"></div>` : ""}`;
     needsNext = multi || !!otherVal;
@@ -285,7 +288,7 @@ function bind(s){
 function mark(b){ main.querySelectorAll(".o").forEach(x => x.setAttribute("aria-pressed", x === b)); }
 
 function summary(){
-  const g = k => A[k] === undefined ? "—" : Array.isArray(A[k]) ? A[k].join("、") : A[k];
+  const g = k => A[k] === undefined ? "—" : Array.isArray(A[k]) ? A[k].map(label).join("、") : label(A[k]);
   return [
     "【東浪服務回饋】",
     "大名：" + A.who.name + "（末三碼 " + A.who.tail + "）",
